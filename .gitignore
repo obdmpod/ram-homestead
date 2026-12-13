@@ -1,0 +1,24 @@
+# This working folder also contains private family media. Opt in files only.
+/*
+!/.gitignore
+!/.github/
+/.github/*
+!/.github/README.md
+!/publish.sh
+!/game/
+/game/*
+!/game/.nojekyll
+!/game/index.html
+!/game/*.css
+!/game/*.js
+
+# Keep source photos, movies and local previews out of every directory.
+reference/
+previews/
+*.heic
+*.jpg
+*.jpeg
+*.png
+*.mov
+*.mp4
+.DS_Store

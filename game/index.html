@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#254637">
+<link rel="icon" href="data:,">
+<title>The Ramirez Homestead</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="requests.css">
+</head>
+<body>
+<main>
+<canvas id="scene" aria-label="Explore the Ramirez Homestead as Bele. Tap to walk, drag to steer, or use arrow keys. Tap Mom or an animal to talk. Open Requests to check your progress."></canvas>
+<div id="guestNames"></div>
+<header>
+<button id="look" aria-label="Change Bele’s hair color" title="Change hair color" class="panel place"><canvas id="sun" width="29" height="29"></canvas><div><div class="title">Ramirez Homestead</div><div id="location" aria-live="polite"></div></div></button>
+<div class="tools">
+<button id="clock" class="panel" aria-label="Time and weather"><canvas width="19" height="19"></canvas></button>
+<button id="audio" class="panel" title="Nature sounds" aria-label="Nature sounds" aria-pressed="false"><canvas width="19" height="19"></canvas></button>
+<button id="map" class="panel" title="Homestead map (M)" aria-label="Homestead map"><canvas width="19" height="19"></canvas></button>
+</div>
+<button class="panel" id="tasks"><canvas id="taskArt" width="24" height="24"></canvas><span id="taskLabel">Requests</span><span id="taskCount" hidden></span></button>
+</header>
+<div id="stick" aria-hidden="true"><div id="nub"></div></div>
+<button id="pet" aria-label="Pet nearest animal" title="Pet animal (Space)"><canvas width="21" height="21"></canvas><span></span></button>
+<div id="findNotice" role="status" style="position:absolute;clip-path:inset(100%);pointer-events:none"></div>
+<div id="hint">Tap Mom or an animal to talk</div>
+<dialog id="shedPanel" class="panel" aria-labelledby="shedTitle">
+<div class="bar"><h1 id="shedTitle">Inside the shed</h1><button id="shedClose" aria-label="Leave the shed">×</button></div>
+<canvas id="supplies" width="160" height="66"></canvas>
+<div id="bins"><button id="takeHay">Hay</button><button id="takeFeed">Chicken feed</button></div>
+<p id="shedInfo" role="status"></p>
+</dialog>
+<button id="dismount" class="panel" hidden>Hop off</button>
+<button id="watchExit" class="panel" hidden>Back to Bele</button>
+<dialog id="guide" class="panel">
+<div class="bar"><h1>Homestead map</h1><button id="close" aria-label="Close map">×</button></div>
+<nav><button id="areas" aria-pressed="true">Places</button><button id="friends" aria-pressed="false">Animals</button><button id="visitors" aria-pressed="false" hidden>BTS</button></nav>
+<div class="columns"><canvas id="overview" width="600" height="398"></canvas><div id="places"></div></div>
+<p id="mapTip">Choose a place or animal to visit. Tap Bele’s portrait to change her hair.</p>
+</dialog>
+<dialog id="salon" class="panel">
+<div class="bar"><h1>Bele’s hair</h1><button id="done" aria-label="Close hair colors">×</button></div>
+<canvas id="preview" width="42" height="46"></canvas>
+<div id="swatches"></div>
+</dialog>
+<dialog id="clockPanel" class="panel" aria-labelledby="timeTitle">
+<div class="bar"><h1 id="timeTitle">Time &amp; weather</h1><button id="timeClose" aria-label="Close time and weather">×</button></div>
+<div class="vista"><canvas id="skyline" width="192" height="64"></canvas><output id="clockReadout" for="timeRange"></output></div>
+<input type="range" id="timeRange" aria-label="Time of day" min="0" max="1439" step="1">
+<div id="hours"><button data-hour="6.5">Dawn</button><button data-hour="12">Noon</button><button data-hour="19">Sunset</button><button data-hour="22">Night</button></div>
+<div id="weather"><button data-weather="auto">Auto</button><button data-weather="clear">Clear</button><button data-weather="rain">Rain</button></div>
+<p>One day lasts eight minutes. Auto brings a short afternoon shower.</p>
+<div class="bar"><button id="cycle">Pause time</button><button id="returnWalk">Back to walk</button></div>
+</dialog>
+<div id="pickup" role="status" hidden></div>
+<dialog id="talk" class="panel" aria-labelledby="speakerName" aria-describedby="speech">
+<button id="talkClose" aria-label="Close conversation">×</button>
+<div id="speakerRow">
+<canvas id="speakerArt" width="46" height="46"></canvas>
+<div><h1 id="speakerName"></h1><p id="speech"></p><a id="quoteCredit" target="_blank" rel="noopener noreferrer" hidden></a></div>
+</div>
+<div id="clueRow"><canvas id="askArt" width="24" height="24"></canvas><div><strong id="askItem"></strong><small id="clue"></small></div></div>
+<div id="talkActions"><button id="secondary"></button><button id="primary"></button></div>
+<div id="extraActions"><button id="otherTopic" hidden></button><button id="watch" hidden></button></div>
+</dialog>
+<dialog id="journal" class="panel" aria-labelledby="journalTitle">
+<div class="bar"><h1 id="journalTitle">Requests</h1><button id="journalClose" aria-label="Close requests">×</button></div>
+<div class="bar"><div id="finishedCount" aria-live="polite"></div><button id="revisit" hidden>Revisit BTS</button></div>
+<div id="requestList"></div>
+<p>Choose a request to walk there. Tap the glowing item or walk up to it, then return to your friend.</p>
+<button id="resetRequests" aria-haspopup="dialog">Reset All Requests</button>
+</dialog>
+<dialog id="resetPanel" class="panel" aria-labelledby="resetTitle" aria-describedby="resetText">
+<h1 id="resetTitle">Reset all requests?</h1>
+<p id="resetText">This clears your request items, deliveries and garden progress.<span id="resetVisitNote"> Finish all eight requests again to bring BTS back.</span> Bele keeps her hair color and location.</p>
+<div class="bar"><button id="cancelReset" autofocus>Cancel</button><button id="confirmReset">Reset All</button></div>
+</dialog>
+<dialog id="arrival" class="panel" aria-labelledby="arrivalTitle" aria-describedby="arrivalLine">
+<canvas id="groupPhoto" width="224" height="136" role="img" aria-label="Bele and Mom welcome RM, Jin, SUGA, j-hope, Jimin, V and Jung Kook to the front porch."></canvas>
+<div class="welcome">
+<div class="milestone">All requests complete</div>
+<h1 id="arrivalTitle">BTS at the homestead</h1>
+<p id="arrivalLine">“mind if we hang around here an help out?”</p>
+<button id="welcomeGuests" autofocus>Welcome to the homestead!</button>
+</div>
+</dialog>
+</main>
+<script src="art.js"></script>
+<script src="sprites.js"></script>
+<script src="creek.js"></script>
+<script src="land.js"></script>
+<script src="sky.js"></script>
+<script src="life.js"></script>
+<script src="outdoors.js"></script>
+<script src="sound.js"></script>
+<script src="finds.js"></script>
+<script src="requests.js"></script>
+<script src="shed.js"></script>
+<script src="chores.js"></script>
+<script src="garden.js"></script>
+<script src="swing.js"></script>
+<script src="arrival.js"></script>
+<script src="visitors.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
