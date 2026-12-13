@@ -10,4 +10,6 @@ Run `python3 -m http.server 8088 --bind 127.0.0.1 --directory game` and open [th
 
 ## Publish
 
-Commit changes on `main`, then run `./publish.sh` from the project root. The script checks the committed file list and pushes the source and the game-only `gh-pages` branch together. GitHub Pages serves the root of `gh-pages`. There is no build step.
+Every push or merge to `main` starts [Publish The Homestead](https://github.com/obdmpod/ram-homestead/actions/workflows/pages.yml). GitHub Actions checks the files and JavaScript syntax, then deploys only `game/` to GitHub Pages. If a check fails, the previous game stays live.
+
+Use `git push origin main` after committing your changes. The optional `./publish.sh` shortcut checks the file list of each new commit before pushing. Keep reference media outside the game and never force-add ignored files.

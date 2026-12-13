@@ -14,11 +14,10 @@ fi
 for commit in $(git rev-list HEAD $base); do
   git ls-tree -r "$commit" | awk '
   $1 == "100644" && $2 == "blob" && NF == 4 && $4 ~ /^game\/([a-zA-Z0-9_-]+\.(js|css)|index\.html|\.nojekyll)$/ {next}
-  $1 == "100644" && NF == 4 && ($4 == ".gitignore" || $4 == ".github/README.md") {next}
+  $1 == "100644" && NF == 4 && ($4 == ".gitignore" || $4 == ".github/README.md" || $4 == ".github/workflows/pages.yml") {next}
   $1 == "100755" && NF == 4 && $4 == "publish.sh" {next}
   {print "Unexpected file, stopping publication:", $0; bad=1}
   END {exit bad}
   '
 done
-site=$(git subtree split --prefix=game HEAD)
-git push --atomic origin HEAD:refs/heads/main "$site:refs/heads/gh-pages"
+git push origin main

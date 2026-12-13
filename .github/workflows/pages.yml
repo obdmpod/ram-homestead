@@ -1,0 +1,47 @@
+name: Publish The Homestead
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check game files and JavaScript
+        shell: bash
+        run: |
+          test -s game/index.html
+          git ls-tree -r HEAD:game | awk '
+            $1 == "100644" && $2 == "blob" && NF == 4 && $4 ~ /^([a-zA-Z0-9_-]+\.(js|css)|index\.html|\.nojekyll)$/ {next}
+            {print "Unexpected game file:", $0; bad=1}
+            END {exit bad}
+          '
+          for file in game/*.js; do node --check "$file"; done
+          printf '\n<!-- Build %s -->\n' "$GITHUB_SHA" >> game/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: game
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
