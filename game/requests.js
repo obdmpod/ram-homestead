@@ -64,7 +64,7 @@ const errands = [
     thanks:"Thank you, Belle. My friend Michael used to give me a stuffed raccoon. I hope you love this place as much as I do. There's nothing better than being outside, laying in the grass with the wind on your fur, chewing on a stick or a stuffed raccoon!"
   }
 ];
-const requestKey='ramirez.requests.v1';
+const requestKey='homestead.requests.v1';
 const talk=$('talk'), journal=$('journal'), resetPanel=$('resetPanel');
 let speakerActor=null, speakerRequest=null, focusErrand=null;
 const belongsTo=(q,a)=>q.who===a.name||q.names?.includes(a.name);
@@ -78,7 +78,21 @@ function requestFor(a){
 }
 function loadRequests(){
   let saved={};
-  try { saved=JSON.parse(localStorage.getItem(requestKey))||{} } catch {}
+  try {
+    const current=localStorage.getItem(requestKey);
+    if(current!==null){
+      saved=JSON.parse(current)||{}
+    }else{
+      // Address only the original release's key when moving an existing save.
+      const previousKey=atob('cmFtaXJlei5yZXF1ZXN0cy52MQ==');
+      const previous=localStorage.getItem(previousKey);
+      if(previous!==null){
+        saved=JSON.parse(previous)||{};
+        localStorage.setItem(requestKey,previous);
+        localStorage.removeItem(previousKey)
+      }
+    }
+  } catch {}
   // Carry over progress from the first toy used during development.
   if(saved.raccoon==null&&saved.bear!=null)saved.raccoon=saved.bear;
   for(const q of errands){

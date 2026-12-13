@@ -1,4 +1,4 @@
-# The Ramirez Homestead
+# The Homestead
 
 [Play in your browser](https://obdmpod.github.io/ram-homestead/)
 
