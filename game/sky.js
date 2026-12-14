@@ -22,13 +22,20 @@ function advanceSky(dt){
   sky.rain=clamp(sky.rain+(shower?dt:-dt)*.65,0,1);
   sky.wet=clamp(sky.wet+(shower?dt*.22:-dt*.035),0,1);
   sky.rainbow=max(0,sky.rainbow-dt);
-  let key=shower?'rain':sky.night>.55?'night':sky.gold>.3?'gold':'sun';
+  let key=snowing()?'snow':shower?'rain':sky.night>.55?'night':sky.gold>.3?'gold':'sun';
   if(key!==sky.lastIcon){
     sky.lastIcon=key;
     const c=$('clock').firstChild;
     c.getContext('2d').clearRect(0,0,19,19);
     paint(c,0,0,()=>{
-      if(key==='night'){
+      if(key==='snow'){
+        for(let i=0;i<6;i++){
+          const x=cos(i*Math.PI/3),y=sin(i*Math.PI/3);
+          line(9,9,9+8*x,9+8*y,'#245176',2);
+          for(const side of [-1,1])line(9+4*x,9+4*y,9+6*x+side*2*y,9+6*y-side*2*x,'#245176',2)
+        }
+        oval(9,9,2,2,'#79e7ff')
+      }else if(key==='night'){
         oval(9,9,8,8,ink);oval(9,9,7,7,'#454372');oval(8,9,5,5,'#fff4b0');
         oval(11,7,4,4,'#454372');dot(13,5,'#ffdf59',2,2);dot(14,11,cream)
       }else if(shower){
@@ -47,7 +54,7 @@ function advanceSky(dt){
 function paintSky(){
   const c=$('skyline'), n=sky.night, h=sky.hour;
   paint(c,0,0,()=>{
-    const top=n>.55?'#1c1745':sky.shower?'#50577e':sky.gold>.35?'#786899':'#3aa8db';
+    const top=n>.55?'#1c1745':snowing()?'#5067a1':sky.shower?'#50577e':sky.gold>.35?'#786899':'#3aa8db';
     const bottom=n>.55?'#695695':sky.shower?'#afc8ce':sky.gold>.35?'#ffc073':'#ffefb5';
     const grad=g.createLinearGradient(0,0,0,c.height);
     grad.addColorStop(0,top);grad.addColorStop(1,bottom);
@@ -62,6 +69,7 @@ function paintSky(){
       const tint=sky.shower?'#485575':n>.55?'#574e85':'#fff5dfb5';
       oval(u,v,10,2,tint);oval(u+3,v-2,6,3,tint);oval(u+11,v+1,7,1,tint)
     }
+    if(snowing())for(let i=0;i<73;i++)dot(i*31%192,i*79%57,white,i%2+1,2);
     if(sky.shower)for(let i=0;i<120;i++)line(i*31%192,i*79%57,i*31%192-1,i*79%57+3,'#c4edfc80');
     if(!sky.shower&&n<.5&&sky.rainbow>0)rainbow(131,50,32,.8);
     for(let i=0;i<192;i++){
@@ -97,5 +105,5 @@ $('timeRange').oninput=e=>setHour(Number(e.target.value)/60);
 $('cycle').onclick=()=>{sky.running=!sky.running;paintSky()};
 for(let b of $('hours').children)b.onclick=()=>setHour(Number(b.dataset.hour));
 for(let b of $('weather').children)b.onclick=()=>{
-  sky.weather=b.dataset.weather;advanceSky(0);paintSky()
+  changeWeather(b.dataset.weather);paintSky();render()
 };

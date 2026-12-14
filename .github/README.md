@@ -4,6 +4,10 @@
 
 Tap to walk, meet the animals and help Mom in the garden. Open **Requests** to find a friend, look for an item or return it. Use **Reset All Requests** to play again. Your browser saves progress on this device.
 
+## Christmas at the house
+
+Tap the holly-topped pinecone near the front porch to bring snow to the homestead. Visit Bogie, then tap the snowman button for clues to three snowballs. Collect them in any order and choose **Build by the house**. The weather menu lets you leave and return to the snow. Christmas saves separately from the eight requests.
+
 ## Local play
 
 Run `python3 -m http.server 8088 --bind 127.0.0.1 --directory game` and open [the local game](http://127.0.0.1:8088/).

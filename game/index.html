@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#254637">
 <link rel="icon" href="data:,">
 <title>The Homestead</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <link rel="stylesheet" href="requests.css">
 </head>
 <body>
@@ -21,7 +21,18 @@
 <button id="map" class="panel" title="Homestead map (M)" aria-label="Homestead map"><canvas width="19" height="19"></canvas></button>
 </div>
 <button class="panel" id="tasks"><canvas id="taskArt" width="24" height="24"></canvas><span id="taskLabel">Requests</span><span id="taskCount" hidden></span></button>
+<button id="winterTask" hidden><canvas id="winterIcon" width="30" height="30"></canvas><span id="winterCount"></span></button>
 </header>
+<div id="christmasGreeting" role="status" hidden><canvas width="30" height="22"></canvas>Merry Christmas<canvas width="30" height="22"></canvas></div>
+<div id="winterNotice" role="status" hidden></div>
+<dialog id="winterPanel" class="panel" aria-labelledby="winterTitle">
+<div class="bar"><h1 id="winterTitle">A Christmas snowman</h1><button id="winterClose" aria-label="Close snowman quest">×</button></div>
+<canvas id="winterScene" width="180" height="48"></canvas>
+<p id="winterInstructions"></p>
+<div id="snowList"></div>
+<button id="buildSnowman"></button>
+<button id="replayWinter" hidden>Find the pinecone again</button>
+</dialog>
 <div id="stick" aria-hidden="true"><div id="nub"></div></div>
 <button id="pet" aria-label="Pet nearest animal" title="Pet animal (Space)"><canvas width="21" height="21"></canvas><span></span></button>
 <div id="findNotice" role="status" style="position:absolute;clip-path:inset(100%);pointer-events:none"></div>
@@ -50,8 +61,8 @@
 <div class="vista"><canvas id="skyline" width="192" height="64"></canvas><output id="clockReadout" for="timeRange"></output></div>
 <input type="range" id="timeRange" aria-label="Time of day" min="0" max="1439" step="1">
 <div id="hours"><button data-hour="6.5">Dawn</button><button data-hour="12">Noon</button><button data-hour="19">Sunset</button><button data-hour="22">Night</button></div>
-<div id="weather"><button data-weather="auto">Auto</button><button data-weather="clear">Clear</button><button data-weather="rain">Rain</button></div>
-<p>One day lasts eight minutes. Auto brings a short afternoon shower.</p>
+<div id="weather"><button data-weather="auto">Auto</button><button data-weather="clear">Clear</button><button data-weather="rain">Rain</button><button data-weather="snow" id="snowWeather">Snow</button></div>
+<p id="weatherTip"></p>
 <div class="bar"><button id="cycle">Pause time</button><button id="returnWalk">Back to walk</button></div>
 </dialog>
 <div id="pickup" role="status" hidden></div>
@@ -91,18 +102,20 @@
 <script src="sprites.js"></script>
 <script src="creek.js"></script>
 <script src="land.js"></script>
-<script src="sky.js"></script>
+<script src="sky.js?v=3"></script>
 <script src="life.js"></script>
-<script src="outdoors.js"></script>
+<script src="outdoors.js?v=3"></script>
 <script src="sound.js"></script>
 <script src="finds.js"></script>
-<script src="requests.js?v=2"></script>
+<script src="requests.js?v=3"></script>
 <script src="shed.js"></script>
 <script src="chores.js"></script>
 <script src="garden.js"></script>
 <script src="swing.js"></script>
 <script src="arrival.js"></script>
 <script src="visitors.js"></script>
-<script src="game.js"></script>
+<script src="christmas.js"></script>
+<script src="winter-art.js"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

@@ -74,3 +74,50 @@ dialog,dialog *{touch-action:pan-y}
 #clockPanel #weather button[aria-pressed=true]{background:#74402b;color:#fff5c9}
 #places:not(.animals) button:last-child:nth-child(odd){grid-column:span 2;text-align:center}
 @media(max-width:365px){#guide p{display:none}}
+
+/* The snowman hunt has its own controls and never changes the journal count. */
+#winterTask:not([hidden]),#christmasGreeting:not([hidden]){
+ display:flex;align-items:center;gap:7px;color:#fff5d7;border:2px solid #532f2a;
+ box-shadow:inset 0 0 0 2px #ffdb89,0 3px #452831; background:linear-gradient(#246453,#123e3a);
+ border-radius:9px;min-height:43px;padding:4px 12px 4px 6px
+}
+#winterTask{position:absolute;right:0;top:calc(100% + 13px);font-size:15px}
+#winterIcon{width:30px}
+#christmasGreeting:not([hidden]),#winterNotice{
+ position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center;width:max-content;max-width:95vw;
+}
+#christmasGreeting:not([hidden]){
+ top:20%;padding:9px 12px;background:linear-gradient(#bc353b,#8e2132);font-size:clamp(21px,6vw,32px);text-shadow:0 2px #591827
+}
+#christmasGreeting canvas{width:clamp(30px,9vw,48px)}
+#christmasGreeting canvas:last-child{transform:scaleX(-1)}
+#winterNotice{top:23%;padding:9px 15px;background:#103c3cee;border:2px solid #fff2bd;border-radius:9px;color:#fff8dc;font:700 14px system-ui}
+#winterPanel{padding:16px;width:min(94vw,393px);max-height:92dvh;color:#4b3026}
+#winterPanel::backdrop{background:#0e2a41a1}
+#winterTitle{color:#84312e;font-size:clamp(18px,5vw,23px)}
+#winterClose{background:none;border:none;font-size:26px;width:36px;height:36px}
+#winterScene{width:100%;border:2px solid #784237;border-radius:7px;margin-top:5px}
+#winterInstructions{margin:10px 0}
+#snowList{display:grid;gap:6px}
+#snowList button,#buildSnowman,#replayWinter{width:100%;border-radius:6px;min-height:46px;font-size:16px}
+#snowList button{display:flex;align-items:center;gap:9px;padding:5px 10px;background:#fff5d0;border:1px solid #bd7d48}
+#snowList canvas{width:38px;border-radius:5px}
+#snowList small{font:700 13px system-ui;margin-left:auto;color:#833721}
+#snowList button:disabled{background:#edeebb;cursor:default}
+#snowList button:disabled small{color:#2a6238}
+#buildSnowman{background:#205448;color:#fff3c4;border:2px solid #123a34}
+#replayWinter{background:none;border:0;text-decoration:underline;font-size:14px}
+#snowWeather:disabled{cursor:default;color:#866446;background:#ecd6a9}
+@media(max-height:530px){
+ #christmasGreeting:not([hidden]),#winterNotice{top:4%;font-size:17px}
+ #christmasGreeting:not([hidden]){top:auto;bottom:7%;font-size:20px}
+ #winterNotice{top:auto;bottom:6%;font-size:13px;max-width:53vw}
+ #winterPanel{padding:10px 15px}
+ #winterScene{display:none}
+}
+@media(max-width:350px){#winterTask:not([hidden]){font-size:13px;padding-right:8px;gap:2px}}
+@media(max-width:390px){
+ header:has(#winterTask:not([hidden])) #tasks{max-width:calc(100% - 103px);font-size:13px;gap:4px}
+}
+body:has(#watchExit:not([hidden])) #winterTask{visibility:hidden}
+body:has(#winterTask:not([hidden])) #speakerArt{background:linear-gradient(#639bbb,#d6eefd 62%,#fff 63%,#b2cce7)}

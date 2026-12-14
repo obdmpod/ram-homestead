@@ -83,6 +83,10 @@ function pet(a){
 }
 function update(dt){
  time+=dt;advanceSky(dt);
+ if(winter.building!==null){
+  if(time-winter.building>=2.3)finishSnowman();
+  return
+ }
  let dx=+(keys.has('d')||keys.has('arrowright'))-+(keys.has('a')||keys.has('arrowleft'));
  let dy=+(keys.has('s')||keys.has('arrowdown'))-+(keys.has('w')||keys.has('arrowup'));
  if(hand&&hand.drag){dx=hand.dx;dy=hand.dy}
@@ -98,7 +102,9 @@ function update(dt){
   move(bele,a.u-bele.u,a.v-bele.v,dt*92,3.8);
   if(dist(bele,a)<.2)route.shift()
  }
- if(target===shedDoor){
+ if(target===snowman){
+  if(!route.length){target=null;arriveAtSnowman();return}
+ }else if(target===shedDoor){
   if(!route.length){
    target=null;
    if(dist(bele,shedDoor)<8){openShed();return}
@@ -117,6 +123,7 @@ function update(dt){
   }
  }
  collectRequests();
+ collectWinter();
  growGreens();
  changeStops();
  idle=dx||dy||route.length?0:idle+dt;
@@ -193,9 +200,10 @@ function render(){
  const sideTalk=talk.open&&innerHeight<=520;
  ox=R(W*(sideTalk ? .28 : .5))-cx;oy=R(H*(talk.open&&!sideTalk ? .48 : .57))-cy;
  g=ctx;g.save();g.fillStyle='#275542';g.fillRect(0,0,W,H);
- g.translate(ox,oy);g.drawImage(background,-OX,-OY);
+ g.translate(ox,oy);g.drawImage(snowing()?winterSprite(background):background,-OX,-OY);
  const shown=props.filter(p=>abs(p.x+ox-W/2)<W/2+p.sprite.width/2&&p.y> -oy-68&&p.y<H-oy+p.sprite.height);
  groundMotion(shown);streamMotion();trailRabbit();
+ if(snowing())addWinterScenery(shown);
  for(const a of currentVisitors()){
   if(a.x+ox>-20&&a.x+ox<W+20&&a.y+oy>-10&&a.y+oy<H+50)shown.push(a)
  }
@@ -220,6 +228,7 @@ function render(){
  const nearby=actors.filter(a=>dist(focus,a)<55).sort((a,b)=>a.z-b.z);
  let hiding=false,houseVisible=false;
  for(let p of shown.sort((a,b)=>a.z-b.z)){
+  if(p.festive){p.festive();continue}
   if(p.shovel&&shovel.state!=='new')continue;
   if(p.seat){drawSwing(p.seat);continue}
   if(p.fire){drawFire(fx,fy);continue}
@@ -235,7 +244,8 @@ function render(){
    return p.z>a.z&&a.x>x&&a.x<x+p.sprite.width&&head>y&&head<p.y+4&&occludes(p.sprite,a.x-x,head-y)
   }))){g.globalAlpha=.32;hiding=true}
   if(p.house)houseVisible=g.globalAlpha===1;
-  if(p.tree)drawTree(p,x,y);else g.drawImage(p.sprite,x,y);
+  if(p.tree)drawTree(p,x,y);
+  else g.drawImage(snowing()&&p.house?winterSprite(p.sprite):p.sprite,x,y);
   g.globalAlpha=1
  }
  if(hiding){
@@ -244,9 +254,13 @@ function render(){
   for(let a of nearby)drawActor(a)
  }
  if(!watching)drawFinds();
- illumination(houseVisible);wildlife();drawRequests();
+ illumination(houseVisible);
+ if(snowing())holidayLights(houseVisible);else wildlife();
+ drawRequests();
+ if(!watching)drawWinterItems();
  for(let a of actors)if(time<a.heart)heart(a.x,a.y-46+R((a.heart-time)*5));
  g.restore();weatherLayer(shown);
+ winterBanners();
  positionGuestNames();
  if(talk.open||watching)return;
  if(companion&&time<toast)bubble(companion.name,companion.x+ox,companion.y+oy-53);
@@ -322,9 +336,10 @@ function drawMap(tab){
   let b=document.createElement('button');b.innerHTML='<b>'+(i+1)+'</b>'+p[0];b.onclick=()=>choose(i);$('places').append(b)
  }
  paint($('overview'),0,0,()=>{
-  g.drawImage(background,...mapXY(-OX,-OY),background.width*mapScale,background.height*mapScale);
+  g.drawImage(snowing()?winterSprite(background):background,...mapXY(-OX,-OY),background.width*mapScale,background.height*mapScale);
   for(let p of [...props].sort((a,b)=>a.z-b.z)){
-   let c=p.sprite;g.drawImage(c,...mapXY(p.x-c.width/2,p.y-c.height+p.base),c.width*mapScale,c.height*mapScale)
+   let c=snowing()&&(p.tree||p.house)?winterSprite(p.sprite):p.sprite;
+   g.drawImage(c,...mapXY(p.x-c.width/2,p.y-c.height+p.base),c.width*mapScale,c.height*mapScale)
   }
   if(members)visitorPins();
   else if(animals){
@@ -366,6 +381,7 @@ for(let panel of [guide,salon])panel.onclick=e=>{if(e.target===panel)panel.close
 $('pet').onclick=()=>pet(closePet);
 function release(){hand=null;$('nub').style.transform=''}
 scene.onpointerdown=e=>{
+ if(winter.building!==null)return;
  if(watching){stopWatching();return}
  if(hand)return;
  let r=$('stick').getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,on=hypot(x-e.clientX,y-e.clientY)<r.width*.55;
@@ -390,9 +406,11 @@ scene.onpointerup=e=>{
    const d=hypot(a.x-x,a.y-y-22);
    if(d<limit){hit=a;limit=d}
   }
-  const item=clickedItem(x,y);
+  const item=clickedItem(x,y),holiday=winterHit(x,y);
   if(hitShed(x,y))visitShed();
   else if(item)walkTo(item.u,item.v);
+  else if(holiday===snowman)visitSnowman();
+  else if(holiday)walkTo(holiday.u,holiday.v);
   else if(hitSwing(x,y)){
    if(swing.since!==null)leaveSwing();
    else walkTo(swing.u,swing.v,swing)
@@ -407,7 +425,7 @@ scene.onpointercancel=release;
 window.onblur=()=>{keys.clear();release()};
 window.onkeydown=e=>{
  let k=e.key.toLowerCase();
- if(clockPanel.open||talk.open||shedPanel.open||arrival.open||resetPanel.open)return;
+ if(clockPanel.open||talk.open||shedPanel.open||arrival.open||resetPanel.open||winterPanel.open||winter.building!==null)return;
  if(watching&&k==='escape'){stopWatching();return}
  if(k==='j'&&!e.repeat&&!guide.open&&!salon.open){journal.open?journal.close():openJournal();return}
  if(journal.open)return;
@@ -417,11 +435,11 @@ window.onkeydown=e=>{
  if(k.startsWith('arrow')||['a','s','w','d'].includes(k)){keys.add(k);e.preventDefault()}
 };
 window.onkeyup=e=>keys.delete(e.key.toLowerCase());
-window.onresize=resize;resize();loadRequests();
+window.onresize=resize;resize();loadRequests();loadWinter();
 let last=performance.now();
 function frame(t){
  let dt=clamp((t-last)*.001,0,.05);last=t;
- if(!document.hidden&&!guide.open&&!salon.open&&!clockPanel.open&&!talk.open&&!journal.open&&!shedPanel.open&&!arrival.open){
+ if(!document.hidden&&!guide.open&&!salon.open&&!clockPanel.open&&!talk.open&&!journal.open&&!shedPanel.open&&!arrival.open&&!winterPanel.open){
   update(dt);render()
  }
  requestAnimationFrame(frame)

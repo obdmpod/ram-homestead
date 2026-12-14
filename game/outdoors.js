@@ -7,7 +7,7 @@ function glow(x,y,r,color,amount){
 }
 function drawTree(p,x,y){
   // The crown moves farther than the base. Keep the roots fixed on the ground.
-  const s=p.sprite;
+  const s=snowing()?winterSprite(p.sprite):p.sprite;
   const bend=breeze()+.42*sin(time*1.7+p.x*.043);
   for(let top=0;top<s.height;top+=18){
     const h=min(18,s.height-top);
@@ -71,7 +71,7 @@ function illumination(houseVisible){
     g.globalAlpha=night;dot(-ox,-oy,shade,W,H)
   }
   g.restore();
-  const lamp=clamp(night*1.5+gold*.5+rain*.22,0,1);
+  const lamp=clamp(night*1.5+gold*.5+rain*.22+(snowing() ? .55 : 0),0,1);
   if(lamp>.01&&houseVisible){
     for(let t of [22,142])windowLight(true,t,53,32,32,lamp);
     for(let t of [17,79])windowLight(false,t,47,22,27,lamp);
@@ -119,6 +119,7 @@ function wildlife(){
   if(sky.rainbow>0&&sky.rain<.1&&dark<.35)rainbow(...iso(pool.u,pool.v,1),17,min(1,sky.rainbow*.2));
 }
 function weatherLayer(shown){
+  if(snowing()){snowfall();return}
   for(const p of shown)if(p.tree){
     const f=(time*.16+abs(p.x*.071))%1;
     const x=p.x+f*37+sin(f*16)*12,y=p.y-118+f*117;

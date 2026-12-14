@@ -144,7 +144,8 @@ function nearestRecipient(q){
 function portrait(c,a){
   c.getContext('2d').clearRect(0,0,c.width,c.height);
   paint(c,23,a.visitor?45:a===mom?42:a.name==='Bogie'?31:36,()=>{
-    if(a.visitor)g.drawImage(a.sprite,-16,-46);
+    if(a===snowman){g.translate(0,9);g.scale(.71,.71);drawSnowman(3,true)}
+    else if(a.visitor)g.drawImage(a.sprite,-16,-46);
     else if(a===mom)human(true,0,false,false);
     else if(a.hen!=null)hen(a.hen,0,0);
     else animal(a.name,0,0,false)
@@ -154,9 +155,12 @@ function stopForDialogue(){
   release();keys.clear();route=[];target=null;bele.walk=0;
   $('hint').style.opacity=0
 }
-function talkTo(a,q=requestFor(a)){
+function talkTo(a,q){
+  const snowDog=a.name==='Bogie'&&snowing()&&q===undefined;
+  if(!snowDog&&q===undefined)q=requestFor(a);
   const cat=a.name==='Mr. Mustache';
-  if(!q&&!cat&&!a.visitor){pet(a);return}
+  const chat=cat||a.visitor||snowDog||a===snowman;
+  if(!q&&!chat){pet(a);return}
   stopForDialogue();
   speakerActor=a;
   speakerRequest=q;
@@ -175,16 +179,19 @@ function talkTo(a,q=requestFor(a)){
   portrait($('speakerArt'),a);
   const credit=$('quoteCredit');
   credit.hidden=!a.visitor;
-  talk.classList.toggle('chat',cat||!!a.visitor);
-  if(cat||a.visitor){
+  talk.classList.toggle('chat',!!chat);
+  if(chat){
     talk.classList.remove('memory');
-    $('speech').textContent=cat?'Keep Bogie way from me please.':'“'+a.quote+'”';
+    $('speech').textContent=snowDog?'I love the snow! I could stay out here forever!':
+      a===snowman?'Merry Christmas to you and your Mom and Oli and Mr. Mustache. and all the animals!':
+      cat?'Keep Bogie way from me please.':'“'+a.quote+'”';
     if(a.visitor){
       credit.textContent=a.source.label+' ↗';
       credit.href=a.source.url
     }
     $('secondary').hidden=true;$('primary').textContent='Close';
-    talk.showModal();render();return
+    if(!talk.open)talk.showModal();
+    render();return
   }
   const c=$('askArt');
   c.getContext('2d').clearRect(0,0,c.width,c.height);
@@ -314,7 +321,7 @@ function renderJournal(){
   $('requestList').scrollTop=0
 }
 $('tasks').onclick=openJournal;
-function visitCharacter(a,q=requestFor(a)){
+function visitCharacter(a,q){
   if(swing.since!==null)leaveSwing();
   if(dist(bele,a)<39&&straight(bele,a,1))talkTo(a,q);
   else walkTo(a.u,a.v,a,q)
