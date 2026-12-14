@@ -5,7 +5,7 @@ const errands = [
     ask:'Bele, could you find my shovel? I need to move some mulch to the garden.',
     clue:'Look between the two mulch piles by the driveway.',
     ready:'There’s my shovel! Can I have it?',
-    give:'Give shovel', thanks:'Thanks, now i can just moving mulch!'
+    give:'Give shovel', thanks:'Thanks! Now I can start moving mulch!'
   },
   {
     ready:'Is that hay for the three of us?',
@@ -39,7 +39,7 @@ const errands = [
     id:'biscuit', who:'Mia', item:'Dog biscuit', place:'Main House', u:13,v:16, approach:[72,0],
     ask:'Bele, I can smell a dog biscuit. Can you help me find it?',
     clue:'Try the front porch of the main house.',
-    give:'Give biscuit', thanks:'Crunch, crunch… I even got the crumbs. Thank you Bele! I love you!'
+    give:'Give biscuit', thanks:'Crunch, crunch… I even got the crumbs. Thank you, Bele! I love you!'
   },
   {
     ready:'There’s the seed packet! Hand it here and I’ll get planting.',
@@ -61,7 +61,7 @@ const errands = [
     ask:'I’m awake, I’m awake! Could you find my stuffed raccoon? I want to play.',
     clue:'Look on the wooden deck behind the house.',
     give:'Give raccoon', personal:true,
-    thanks:"Thank you, Belle. My friend Michael used to give me a stuffed raccoon. I hope you love this place as much as I do. There's nothing better than being outside, laying in the grass with the wind on your fur, chewing on a stick or a stuffed raccoon!"
+    thanks:"Thank you, Bele. My friend Michael used to give me a stuffed raccoon. I hope you love this place as much as I do. There's nothing better than being outside, lying in the grass with the wind on your fur, chewing on a stick or a stuffed raccoon!"
   }
 ];
 const requestKey='homestead.requests.v1';
@@ -184,8 +184,8 @@ function talkTo(a,q){
   if(chat){
     talk.classList.remove('memory');
     $('speech').textContent=snowDog?'I love the snow! I could stay out here forever!':
-      a===snowman?'Merry Christmas to you and your Mom and Oli and Mr. Mustache. and all the animals!':
-      cat?'Keep Bogie way from me please.':'“'+a.quote+'”';
+      a===snowman?'Merry Christmas to you, your mom, Oli, Mr. Mustache, and all the animals!':
+      cat?'Keep Bogie away from me please.':'“'+a.quote+'”';
     if(a.visitor){
       credit.textContent=a.source.label+' ↗';
       credit.href=a.source.url
@@ -335,7 +335,8 @@ function collectRequests(){
     if(q.shed||q.state!=='looking'||(route.length&&dist(route.at(-1),q)>14))continue;
     if(dist(bele,q)>14||!straight(bele,q,1))continue;
     takeRequestItem(q);
-    $('pickup').textContent=q.item+' found! Bring it to '+(q.id==='hay'?'the goats':q.who)+'.';
+    const pronoun=q===seedPacket?'them':'it';
+    $('pickup').textContent=q.item+' found! Bring '+pronoun+' to '+q.who+'.';
     $('pickup').hidden=false;
     clearTimeout(collectRequests.timer);
     collectRequests.timer=setTimeout(()=>$('pickup').hidden=true,3300)
