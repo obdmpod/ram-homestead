@@ -34,7 +34,7 @@ function bogieRoutine(a,dt){
   if(p.mode==='home'){
     const [u,v]=a.home;
     move(a,u-a.u,v-a.v,dt*65,3);
-    if(hypot(u-a.u,v-a.v)<.1){a.play=null;a.facing=1}
+    if(hypot(u-a.u,v-a.v)<.1){a.u=u;a.v=v;a.play=null;a.facing=1}
     return
   }
   if(p.mode==='rise'||p.mode==='pause'){
