@@ -199,8 +199,14 @@ function occludes(c,x,y){
 function render(){
  const focus=watching||bele;
  let [cx,cy]=iso(focus.u,focus.v);
- const sideTalk=talk.open&&innerHeight<=520;
- ox=R(W*(sideTalk ? .28 : .5))-cx;oy=R(H*(talk.open&&!sideTalk ? .48 : .57))-cy;
+ const sideTalk=talk.open&&matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+ let focusY=H*.57;
+ if(talk.open&&!sideTalk){
+  // Frame Bele and her friend in the space above the actual conversation.
+  const room=talk.getBoundingClientRect().top*H/innerHeight;
+  focusY=min(H*.48,room*.62+16,room-36)
+ }
+ ox=R(W*(sideTalk ? .28 : .5))-cx;oy=R(focusY)-cy;
  g=ctx;g.save();g.fillStyle='#275542';g.fillRect(0,0,W,H);
  g.translate(ox,oy);g.drawImage(snowing()?winterSprite(background):background,-OX,-OY);
  const shown=props.filter(p=>abs(p.x+ox-W/2)<W/2+p.sprite.width/2&&p.y> -oy-68&&p.y<H-oy+p.sprite.height);
