@@ -8,6 +8,8 @@ Tap to walk, meet the animals and help Mom in the garden. Open **Requests** to f
 
 Tap the holly-topped pinecone near the front porch to bring snow to the homestead. Visit Bogie, then tap the snowman button for clues to three snowballs. Collect them in any order and choose **Build by the house**. The weather menu lets you leave and return to the snow. Christmas saves separately from the eight requests.
 
+Choose **Map → Animals → Bogie** and tap **Watch Bogie** to follow his sprints and snow dives. Tap **Back to Bele** when you’re ready to explore again.
+
 ## Local play
 
 Run `python3 -m http.server 8088 --bind 127.0.0.1 --directory game` and open [the local game](http://127.0.0.1:8088/).

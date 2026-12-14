@@ -162,6 +162,7 @@ function talkTo(a,q){
   const chat=cat||a.visitor||snowDog||a===snowman;
   if(!q&&!chat){pet(a);return}
   stopForDialogue();
+  if(a===bogie&&a.play&&snowing()){bogieMode(a.play,'pause');a.walk=0}
   speakerActor=a;
   speakerRequest=q;
   const other=errands.find(e=>e!==q&&belongsTo(e,a));
@@ -170,7 +171,7 @@ function talkTo(a,q){
     $('otherTopic').textContent='Ask about '+other.item.toLowerCase();
     $('otherTopic').onclick=()=>talkTo(a,other)
   }
-  $('watch').hidden=!(q===shovel&&q.state==='done'||a.name==='Oli'||q===seedPacket&&needsPlanting());
+  $('watch').hidden=!(snowDog||q===shovel&&q.state==='done'||a.name==='Oli'||q===seedPacket&&needsPlanting());
   $('watch').textContent='Watch '+a.name;
   $('watch').onclick=()=>{talk.close();watchTrip(a,q)};
   $('pickup').hidden=true;
@@ -355,7 +356,7 @@ function clickedItem(x,y){
 }
 // Bogie keeps his toy. The remaining recipients show their finds after handoff.
 function drawReceived(a){
-  if(a===mom)return;
+  if(a===mom||a===bogie&&a.play)return;
   const q=requestFor(a);
   if(!q||q.state!=='done')return;
   const elapsed=time-q.deliveredAt;

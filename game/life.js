@@ -95,6 +95,7 @@ function chooseGoal(a){
 }
 function tend(a,dt){
   a.walk=0;
+  if(a===bogie)return bogieRoutine(a,dt);
   if(a===target||time<a.heart||time<a.waitUntil)return;
   if(a.name==='Oli')return oliRoutine(a,dt);
   if(a===mom&&(plantGreens(a,dt)||mulchRoutine(a,dt)))return;
@@ -105,6 +106,7 @@ function tend(a,dt){
   if(!a.goal&&a.name==='Mr. Mustache'&&time<a.rub)faceToward(a,bele)
 }
 function pose(a){
+  if(a===bogie&&a.play)return a.play.lift;
   if(a.name==='Brute')return R(11*smooth(1-dist(a,perch)/13));
   if(a.name==='Oli'&&a.trip?.phase==='jump')return a.lift;
   if(a.name==='Oli'&&a.trip?.phase==='wash')return R(5*abs(sin(time*5)));

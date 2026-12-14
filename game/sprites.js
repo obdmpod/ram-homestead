@@ -79,9 +79,10 @@ const coats={
  'Little Foot':['#412525','#713c24','#a95b28','#ec9545',white],
  Nibbles:['#151927','#282533','#383748','#55546a',white]
 };
-// Bogie rests with his chin on his paws, even when the other dogs are moving.
+// Share Bogie's yellow coat and face between his nap and his snow days.
+const husky={outline:'#57372c',gold:'#e3a647',sunlit:'#ffd573',ruff:'#fff9e5',shade:'#ddc9a0'};
 function restingHusky(t,blink,petTime){
- const outline='#57372c',gold='#e3a647',sunlit='#ffd573',ruff='#fff9e5',shade='#ddc9a0';
+ const {outline,gold,sunlit,ruff,shade}=husky;
  const awake=clamp(min((1.6-petTime)*5,petTime*3),0,1);
  const wag=R(awake*(3+3*sin(t*14)));
  oval(-14,-5-wag,7,4,outline);oval(-14,-5-wag,6,3,ruff);
@@ -95,7 +96,11 @@ function restingHusky(t,blink,petTime){
   oval(x,-2,7,3,outline);oval(x,-2,6,2,shade);oval(x+1,-3,5,1,ruff);
   dot(x+4,-2,ruff,2,2)
  }
- g.save();g.translate(10,-9-R(awake*6));
+ huskyHead(10,-9-R(awake*6),blink,awake>.4,false)
+}
+function huskyHead(x,y,blink,awake,playing){
+ const {outline,gold,sunlit,ruff}=husky;
+ g.save();g.translate(x,y);
  for(const x of [-6,4]){
   poly(outline,[x-3,-3],[x-2,-12],[x+4,-4]);
   poly(sunlit,[x-2,-4],[x-1,-9],[x+2,-4]);
@@ -107,12 +112,19 @@ function restingHusky(t,blink,petTime){
  for(const x of [-3,5]){
   dot(x-1,-3,ruff,3,2);
   dot(x-1,0,black,3,1);
-  if(awake>.4&&!blink)dot(x,0,black,2,2)
+  if(awake&&!blink)dot(x,0,black,2,2)
  }
- dot(5,5,outline,4);g.restore()
+ dot(5,5,outline,4);
+ if(playing){
+  dot(4,5,outline,5,3);dot(5,6,'#ed6972',3,3);dot(5,6,'#ffa6a0',2)
+ }
+ g.restore()
 }
 function animal(name,walk,t,blink,petTime=0,nibbling=false,sniffing=false){
- if(name==='Bogie')return restingHusky(t,blink,petTime);
+ if(name==='Bogie'){
+  if(snowing())return playingHusky(0,blink,{mode:'pause',elapsed:0},0);
+  return restingHusky(t,blink,petTime)
+ }
  let p=coats[name],cat=name==='Mr. Mustache',shiba=name==='Hana',goat=['Brute','Little Foot','Nibbles'].includes(name);
  let h=goat?16:cat?8:11,w=goat?12:cat?8:10;
  let dark=p[0],light=p[4],wag=R(sin(t*5)*2);

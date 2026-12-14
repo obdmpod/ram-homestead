@@ -8,7 +8,8 @@ function create(name,u,v,range=0){
 }
 const bele=create('Bele',72,0),mom=create('Mom',272,-38,14);
 bele.facing=1;dogs.push(create('Hana',62,23),create('Mia',98,9));
-create('Mr. Mustache',26,-52,12);create('Bogie',-273,-58);
+create('Mr. Mustache',26,-52,12);
+const bogie=create('Bogie',-273,-58);
 create('Oli',266,19,10);
 create('Brute',-305,-249,29);create('Little Foot',-273,-187,29);create('Nibbles',-236,-311,25);
 for(let i=0;i<7;i++){let a=create('Chicken',-17+i*13,-294+(i%3)*37,10);a.hen=i}
@@ -142,7 +143,7 @@ function update(dt){
  let near=null,limit=40;
  for(let a of actors){
   if(a===bele)continue;
-  if(a.range)tend(a,dt);
+  if(a.range||a===bogie)tend(a,dt);
   let d=dist(a,bele)+(dogs.includes(a)?9:0);
   if(a!==mom&&d<limit){near=a;limit=d}
  }
@@ -173,6 +174,7 @@ function drawActor(a){
  g.translate(0,-pose(a));
  if(a===bele||a===mom)human(a===mom,walk,a.back,blink,a===mom&&!a.trip&&!a.planting&&sin(time*2)>.5);
  else if(a.hen!=null)hen(a.hen,walk,time);
+ else if(a===bogie&&a.play)playingHusky(time,blink,a.play,walk);
  else animal(name,walk,time+a.phase,blink,a.heart-time,name==='Nibbles'&&!a.goal&&a.u>-221&&a.heart<time,a.search?.phase==='sniff');
  specialDetails(a);
  drawReceived(a);
@@ -204,6 +206,7 @@ function render(){
  const shown=props.filter(p=>abs(p.x+ox-W/2)<W/2+p.sprite.width/2&&p.y> -oy-68&&p.y<H-oy+p.sprite.height);
  groundMotion(shown);streamMotion();trailRabbit();
  if(snowing())addWinterScenery(shown);
+ if(bogie.play)drawBogieTrail();
  for(const a of currentVisitors()){
   if(a.x+ox>-20&&a.x+ox<W+20&&a.y+oy>-10&&a.y+oy<H+50)shown.push(a)
  }
