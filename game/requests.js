@@ -240,6 +240,7 @@ talk.addEventListener('close',()=>{
 $('journalClose').onclick=()=>journal.close();
 $('resetRequests').onclick=()=>{
   $('resetVisitNote').hidden=!visitSeen;
+  $('resetWinterNote').hidden=!winter.unlocked;
   resetPanel.showModal()
 };
 $('cancelReset').onclick=()=>resetPanel.close();
@@ -256,6 +257,7 @@ $('confirmReset').onclick=()=>{
   resetChores();
   loadGarden();
   resetVisit();
+  if(winter.unlocked)resetWinter();
   saveProgress();
   refreshRequests();
   resetPanel.close();
@@ -292,7 +294,7 @@ function renderJournal(){
   $('requestList').replaceChildren();
   $('finishedCount').textContent=errands.filter(q=>q.state==='done').length+' of '+errands.length+' complete';
   $('revisit').hidden=!allDone();
-  $('resetRequests').disabled=errands.every(q=>q.state==='new');
+  $('resetRequests').disabled=!winter.unlocked&&errands.every(q=>q.state==='new');
   for(const q of errands){
     const row=document.createElement('button'), icon=canvas(46,46);
     row.dataset.request=q.id;

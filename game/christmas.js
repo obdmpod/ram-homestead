@@ -1,7 +1,9 @@
 // A separate save and route keep Christmas independent of deliveries and guests.
 const winterKey='homestead.christmas.v1';
 const winterPanel=$('winterPanel');
-const pinecone={u:111,v:53};
+const pinecone={u:fire[0]+17,v:fire[1]+58};
+const pickupRadius=12;
+let waitForConeExit=false;
 const snowballs=[
   {name:'Tree Swing',u:387,v:285,r:11,near:[342,274]},
   {name:'Greenhouse',u:-225,v:289,r:9,near:[-206,224]},
@@ -37,7 +39,7 @@ function winterHud(){
   $('winterCount').textContent=winter.built?'Visit':readyToBuild()?'Build':n+' / 3';
   $('winterTask').setAttribute('aria-label','Christmas snowman, '+n+' of 3 snowballs found');
   $('snowWeather').disabled=!winter.unlocked;
-  $('weatherTip').textContent=!winter.unlocked?'Find the glowing pinecone near the front porch to unlock snow.':
+  $('weatherTip').textContent=!winter.unlocked?'Choose Fire Area on the map. Find the glowing pinecone beside the fire ring to unlock snow.':
     snowing()?'Tap the snowman to see your Christmas quest. Change weather to pause it.':
     'Choose Snow to return to Christmas. Auto brings a short afternoon shower.'
 }
@@ -78,10 +80,15 @@ function winterItems(){
 }
 function collectWinter(){
   if(watching||target||swing.since!==null)return;
+  // A reset can put the pinecone right under Bele. Wait for a new approach or tap.
+  if(waitForConeExit){
+    if(dist(bele,pinecone)<=pickupRadius)return;
+    waitForConeExit=false
+  }
   for(const item of winterItems()){
     // Don't start a season or solve a clue while auto-walking somewhere else.
-    if(route.length&&dist(route.at(-1),item)>12)continue;
-    if(dist(bele,item)>12||!straight(bele,item,1))continue;
+    if(route.length&&dist(route.at(-1),item)>pickupRadius)continue;
+    if(dist(bele,item)>pickupRadius||!straight(bele,item,1))continue;
     if(item===pinecone){
       winter.unlocked=true;
       changeWeather('snow');
@@ -103,7 +110,10 @@ function collectWinter(){
 function winterHit(x,y){
   for(const item of winterItems()){
     const [px,py]=iso(item.u,item.v);
-    if(hypot(x-px,y-py+14)<19)return item
+    if(hypot(x-px,y-py+14)<19){
+      if(item===pinecone)waitForConeExit=false;
+      return item
+    }
   }
   if(snowing()&&readyToBuild()){
     const [px,py]=iso(snowman.u,snowman.v);
@@ -157,11 +167,16 @@ $('winterTask').onclick=()=>{
 };
 $('winterClose').onclick=()=>winterPanel.close();
 $('buildSnowman').onclick=visitSnowman;
-$('replayWinter').onclick=()=>{
-  winterPanel.close();
+function resetWinter(){
   winter.found.clear();
   winter.unlocked=winter.built=false;
+  waitForConeExit=dist(bele,pinecone)<=pickupRadius;
   try{localStorage.removeItem(winterKey)}catch{}
-  changeWeather('auto');
-  walkTo(72,0)
+  changeWeather('auto')
+}
+$('replayWinter').onclick=()=>{
+  winterPanel.close();
+  resetWinter();
+  const [,u,v]=places.find(([name])=>name==='Fire Area');
+  walkTo(u,v)
 };

@@ -6,7 +6,7 @@ Tap to walk, meet the animals and help Mom in the garden. Open **Requests** to f
 
 ## Christmas at the house
 
-Tap the holly-topped pinecone near the front porch to bring snow to the homestead. Visit Bogie, then tap the snowman button for clues to three snowballs. Collect them in any order and choose **Build by the house**. The weather menu lets you leave and return to the snow. Christmas saves separately from the eight requests.
+Choose **Map → Fire Area** and tap the holly-topped pinecone beside the fire ring to bring snow to the homestead. Visit Bogie, then tap the snowman button for clues to three snowballs. Collect them in any order and choose **Build by the house**. The weather menu lets you pause Christmas and return to the snow. **Reset All Requests** clears Christmas along with the eight requests and restores normal weather.
 
 Choose **Map → Animals → Bogie** and tap **Watch Bogie** to follow his sprints and snow dives. Tap **Back to Bele** when you’re ready to explore again.
 
