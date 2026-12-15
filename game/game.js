@@ -12,6 +12,7 @@ create('Mr. Mustache',26,-52,12);
 const bogie=create('Bogie',-273,-58);
 create('Oli',266,19,10);
 create('Brute',-305,-249,29);create('Little Foot',-273,-187,29);create('Nibbles',-236,-311,25);
+const crusty=create('Crusty',mulchPlayground.u,mulchPlayground.v,18);
 for(let i=0;i<7;i++){let a=create('Chicken',-17+i*13,-294+(i%3)*37,10);a.hen=i}
 const areas=[...places,['Back Yard',-247,-23],['Back Deck',-145,27]];
 const dist=(a,b)=>hypot(a.u-b.u,a.v-b.v);
@@ -133,8 +134,9 @@ function update(dt){
  for(let i=0;i<2;i++){
   let a=dogs[i];a.walk=0;
   if(searchStep(a,dt)||time<a.heart-.65||a===target||companionIdle(a,i,dt))continue;
-  let follow=historyPath[min(i?24:12,historyPath.length-1)];
-  if(historyPath.length<=(i?24:12))continue;
+  const lag=(i?24:12)+(crusty.stage==='following'?14:0);
+  if(historyPath.length<=lag)continue;
+  let follow=historyPath[lag];
   if(!straight(a,follow,2)){
    for(let j=historyPath.length-1;j>=0;j--)if(straight(a,historyPath[j],2)){follow=historyPath[j];break}
   }
@@ -272,7 +274,9 @@ function render(){
  winterBanners();
  positionGuestNames();
  if(talk.open||watching)return;
- if(companion&&time<toast)bubble(companion.name,companion.x+ox,companion.y+oy-53);
+ const label=crustyLabel();
+ if(label)bubble('Crusty',label.x,label.y);
+ else if(companion&&time<toast)bubble(companion.name,companion.x+ox,companion.y+oy-53);
  if(dist(bele,mom)<44)bubble('Mom',mom.x+ox,mom.y+oy-46);
  drawFindNotice()
 }
@@ -336,7 +340,10 @@ function drawMap(tab){
  else if(animals){
   for(let a of friends){
    let b=document.createElement('button'),icon=canvas(44,34);
-   paint(icon,22,31,()=>a.hen==null?animal(a.name,0,0,false):hen(0,0,0));
+   paint(icon,22,31,()=>{
+    if(isGoat(a.name))g.scale(.8,.8);
+    if(a.hen==null)animal(a.name,0,0,false);else hen(0,0,0)
+   });
    b.append(icon,a.hen==null?a.name:'Chickens (7)');
    b.onclick=()=>{guide.close();visitCharacter(a)};
    $('places').append(b)
@@ -416,7 +423,9 @@ scene.onpointerup=e=>{
    if(d<limit){hit=a;limit=d}
   }
   const item=clickedItem(x,y),holiday=winterHit(x,y);
-  if(hitShed(x,y))visitShed();
+  const label=crustyLabel();
+  if(label&&abs(x+ox-label.x)<25&&abs(y+oy-label.y+3)<11)visitCharacter(crusty);
+  else if(hitShed(x,y))visitShed();
   else if(item)walkTo(item.u,item.v);
   else if(holiday===snowman)visitSnowman();
   else if(holiday)walkTo(holiday.u,holiday.v);
@@ -444,7 +453,7 @@ window.onkeydown=e=>{
  if(k.startsWith('arrow')||['a','s','w','d'].includes(k)){keys.add(k);e.preventDefault()}
 };
 window.onkeyup=e=>keys.delete(e.key.toLowerCase());
-window.onresize=resize;resize();loadRequests();loadWinter();
+window.onresize=resize;resize();loadRequests();loadWinter();loadCrusty();
 let last=performance.now();
 function frame(t){
  let dt=clamp((t-last)*.001,0,.05);last=t;

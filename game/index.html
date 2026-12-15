@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#254637">
 <link rel="icon" href="data:,">
 <title>The Homestead</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <link rel="stylesheet" href="requests.css?v=2">
 </head>
 <body>
@@ -43,6 +43,7 @@
 <div id="bins"><button id="takeHay">Hay</button><button id="takeFeed">Chicken feed</button></div>
 <p id="shedInfo" role="status"></p>
 </dialog>
+<button id="leadGoat" class="panel" hidden><canvas id="goatIcon" width="44" height="42"></canvas>Lead Crusty home</button>
 <button id="dismount" class="panel" hidden>Hop off</button>
 <button id="watchExit" class="panel" hidden>Back to Bele</button>
 <dialog id="guide" class="panel">
@@ -85,7 +86,7 @@
 </dialog>
 <dialog id="resetPanel" class="panel" aria-labelledby="resetTitle" aria-describedby="resetText">
 <h1 id="resetTitle">Reset all requests?</h1>
-<p id="resetText">This clears your request items, deliveries and garden progress.<span id="resetWinterNote"> Christmas resets and normal weather returns.</span><span id="resetVisitNote"> Finish all eight requests again to bring BTS back.</span> Bele keeps her hair color and location.</p>
+<p id="resetText">This clears your request items, deliveries and garden progress.<span id="resetGoatNote"> Crusty returns to the mulch piles.</span><span id="resetWinterNote"> Christmas resets and normal weather returns.</span><span id="resetVisitNote"> Finish all eight requests again to bring BTS back.</span> Bele keeps her hair color and location.</p>
 <div class="bar"><button id="cancelReset" autofocus>Cancel</button><button id="confirmReset">Reset All</button></div>
 </dialog>
 <dialog id="arrival" class="panel" aria-labelledby="arrivalTitle" aria-describedby="arrivalLine">
@@ -99,16 +100,16 @@
 </dialog>
 </main>
 <script src="art.js"></script>
-<script src="sprites.js?v=4"></script>
+<script src="sprites.js?v=6"></script>
 <script src="creek.js"></script>
 <script src="land.js"></script>
 <script src="sky.js?v=3"></script>
-<script src="life.js?v=4"></script>
+<script src="life.js?v=5"></script>
 <script src="bogie.js?v=2"></script>
 <script src="outdoors.js?v=3"></script>
-<script src="sound.js"></script>
+<script src="sound.js?v=2"></script>
 <script src="finds.js"></script>
-<script src="requests.js?v=6"></script>
+<script src="requests.js?v=7"></script>
 <script src="shed.js"></script>
 <script src="chores.js"></script>
 <script src="garden.js"></script>
@@ -117,6 +118,7 @@
 <script src="visitors.js"></script>
 <script src="christmas.js?v=2"></script>
 <script src="winter-art.js"></script>
-<script src="game.js?v=5"></script>
+<script src="crusty.js"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

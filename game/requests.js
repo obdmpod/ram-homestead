@@ -8,16 +8,16 @@ const errands = [
     give:'Give shovel', thanks:'Thanks! Now I can start moving mulch!'
   },
   {
-    ready:'Is that hay for the three of us?',
+    ready:'Is that hay for all of us?',
     id:'hay', who:'The goats', names:['Brute','Little Foot','Nibbles'],
     item:'Hay', place:'Shed', shed:true,
     ask:{
-      Brute:'Bele, all three of us are hungry. Can you bring us a bundle of hay?',
+      Brute:'Bele, we’re hungry. Can you bring us a bundle of hay?',
       'Little Foot':'Could you find some hay for us, Bele? I’ll save a bite for Nibbles.',
-      Nibbles:'I’ve been eyeing the flowers again. Could you find some hay for the three of us?'
+      Nibbles:'I’ve been eyeing the flowers again. Could you find some hay for all of us?'
     },
     clue:'Take a bundle of hay from inside the shed.',
-    give:'Feed the goats', thanks:'Three happy goats and not a single flower missing. Thanks, Bele!'
+    give:'Feed the goats', thanks:'Happy goats and not a single flower missing. Thanks, Bele!'
   },
   {
     id:'feed', who:'The chickens', names:['Chicken'], item:'Chicken feed', place:'Shed', shed:true,
@@ -143,7 +143,7 @@ function nearestRecipient(q){
 }
 function portrait(c,a){
   c.getContext('2d').clearRect(0,0,c.width,c.height);
-  paint(c,23,a.visitor?45:a===mom?42:a.name==='Bogie'?31:36,()=>{
+  paint(c,23,a.visitor?45:a===mom?42:a.name==='Bogie'?31:isGoat(a.name)?41:36,()=>{
     if(a===snowman){g.translate(0,9);g.scale(.71,.71);drawSnowman(3,true)}
     else if(a.visitor)g.drawImage(a.sprite,-16,-46);
     else if(a===mom)human(true,0,false,false);
@@ -159,7 +159,7 @@ function talkTo(a,q){
   const snowDog=a.name==='Bogie'&&snowing()&&q===undefined;
   if(!snowDog&&q===undefined)q=requestFor(a);
   const cat=a.name==='Mr. Mustache';
-  const chat=cat||a.visitor||snowDog||a===snowman;
+  const chat=a===crusty||cat||a.visitor||snowDog||a===snowman;
   if(!q&&!chat){pet(a);return}
   stopForDialogue();
   if(a===bogie&&a.play&&snowing()){bogieMode(a.play,'pause');a.walk=0}
@@ -183,14 +183,15 @@ function talkTo(a,q){
   talk.classList.toggle('chat',!!chat);
   if(chat){
     talk.classList.remove('memory');
-    $('speech').textContent=snowDog?'I love the snow! I could stay out here forever!':
+    $('secondary').hidden=true;$('primary').textContent='Close';
+    if(a===crusty)crustyChat();
+    else $('speech').textContent=snowDog?'I love the snow! I could stay out here forever!':
       a===snowman?'Merry Christmas to you, your mom, Oli, Mr. Mustache, and all the animals!':
       cat?'Keep Bogie away from me please.':'“'+a.quote+'”';
     if(a.visitor){
       credit.textContent=a.source.label+' ↗';
       credit.href=a.source.url
     }
-    $('secondary').hidden=true;$('primary').textContent='Close';
     if(!talk.open)talk.showModal();
     render();return
   }
@@ -225,6 +226,7 @@ function finishRequest(a,q){
   if(visitPending())$('primary').textContent='Continue'
 }
 $('primary').onclick=()=>{
+  if(speakerActor===crusty)return leadCrusty();
   const q=speakerRequest;
   if(!q){talk.close();return}
   if(q.state==='carrying'){finishRequest(speakerActor,q);return}
@@ -240,6 +242,7 @@ talk.addEventListener('close',()=>{
 $('journalClose').onclick=()=>journal.close();
 $('resetRequests').onclick=()=>{
   $('resetVisitNote').hidden=!visitSeen;
+  $('resetGoatNote').hidden=crusty.stage==='playing';
   $('resetWinterNote').hidden=!winter.unlocked;
   resetPanel.showModal()
 };
@@ -255,6 +258,7 @@ $('confirmReset').onclick=()=>{
     delete q.deliveredAt
   }
   resetChores();
+  resetCrusty();
   loadGarden();
   resetVisit();
   if(winter.unlocked)resetWinter();
@@ -294,7 +298,7 @@ function renderJournal(){
   $('requestList').replaceChildren();
   $('finishedCount').textContent=errands.filter(q=>q.state==='done').length+' of '+errands.length+' complete';
   $('revisit').hidden=!allDone();
-  $('resetRequests').disabled=!winter.unlocked&&errands.every(q=>q.state==='new');
+  $('resetRequests').disabled=crusty.stage==='playing'&&!winter.unlocked&&errands.every(q=>q.state==='new');
   for(const q of errands){
     const row=document.createElement('button'), icon=canvas(46,46);
     row.dataset.request=q.id;

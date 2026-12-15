@@ -52,7 +52,7 @@ nav{display:flex;gap:8px;margin:5px 0 10px}
 nav button{border:1px solid #b77c47;border-radius:6px;padding:6px 10px;background:#ffeab3;flex:1}
 nav button[aria-pressed=true]{background:#74402b;color:#fff2cb}
 #places.animals button{display:flex;align-items:center;gap:5px;padding:3px 4px}
-#places.animals button:last-child{grid-column:span 2;justify-content:center}
+#places.animals button:last-child:nth-child(odd){grid-column:span 2;justify-content:center}
 #places.animals canvas{width:38px}
 @media(max-height:450px){#guide{max-height:96dvh}#guide p{display:none}nav{margin:1px 0 4px}nav button{padding:4px}#places.animals button{padding:1px 3px}#places.animals canvas{width:31px}}
 @media(max-width:365px){#places.animals button{font-size:12px;gap:1px}#places.animals canvas{width:30px}}
@@ -121,3 +121,11 @@ dialog,dialog *{touch-action:pan-y}
 }
 body:has(#watchExit:not([hidden])) #winterTask{visibility:hidden}
 body:has(#winterTask:not([hidden])) #speakerArt{background:linear-gradient(#639bbb,#d6eefd 62%,#fff 63%,#b2cce7)}
+
+#leadGoat:not([hidden]){
+ position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ display:flex;gap:6px;align-items:center;padding:4px 13px 4px 7px;min-height:46px;white-space:nowrap
+}
+#goatIcon{width:34px}
+body:has(#leadGoat:not([hidden])) #hint,
+body:has(#talk[open],#dismount:not([hidden]),#watchExit:not([hidden])) #leadGoat{visibility:hidden}

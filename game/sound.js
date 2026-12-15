@@ -45,7 +45,7 @@ function animalVoice(a){
     for(let i=0;i<2;i++)note(470,290,.12,.093,i*.145,'triangle',660);
   }else if(a.name==='Mr. Mustache'){
     note(530,360,.63,.065,0,'triangle',800);note(1060,720,.59,.023,0,'sine',1600)
-  }else if(['Brute','Little Foot','Nibbles'].includes(a.name)){
+  }else if(isGoat(a.name)){
     const f=a.name==='Brute'?235:340;
     for(let i=0;i<5;i++)note(f,f*.9,.14,.06,i*.068,'triangle',f*1.2)
   }else if(a.name==='Bogie'){
